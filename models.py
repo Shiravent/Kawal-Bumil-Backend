@@ -43,7 +43,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nama: Mapped[str] = mapped_column(String(100))
     nik: Mapped[str] = mapped_column(String(16), unique=True, index=True)
-    nomer_telepon: Mapped[str] = mapped_column(String(20))
+    nomor_telepon: Mapped[str] = mapped_column(String(20))
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password: Mapped[str] = mapped_column(String(255))  # simpan hash
     alamat: Mapped[Optional[str]] = mapped_column(Text)
