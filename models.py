@@ -6,7 +6,7 @@ from typing import Optional
 from sqlalchemy import Enum, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .database import Base
+from database import Base
 
 
 class Role(str, enum.Enum):
