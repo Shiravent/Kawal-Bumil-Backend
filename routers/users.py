@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
+from math import ceil
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, joinedload
 from pwdlib import PasswordHash
 
-from models import Kehamilan, User
-from schemas import KehamilanOut, KehamilanCreate
+from models import Kehamilan, User, Village
+from schemas import KehamilanOut, KehamilanCreate, KehamilanPage
 
 from database import get_db
 
@@ -50,8 +52,26 @@ def create_kehamilan(
     return kehamilan
 
 
-@router.get("/kehamilan/", status_code=201, response_model=KehamilanOut)
+@router.get("/kehamilan", status_code=201, response_model=KehamilanPage)
 def get_kehamilan(
+    page: int = Query(1, ge=1),
+    size: int = Query(10, le=100, ge=1),
     db: Session = Depends(get_db),
 ):
-    pass
+    total = db.scalar(select(func.count()).select_from(Kehamilan)) or 0
+
+    statement = (
+        select(Kehamilan)
+        .options(joinedload(Kehamilan.user).joinedload(User.village))
+        .order_by(Kehamilan.id.desc())
+        .offset((page - 1) * size)
+        .limit(size)
+    )
+
+    return {
+        "page": page,
+        "size": size,
+        "total": total,
+        "total_pages": ceil(total / size),
+        "data": db.scalars(statement).all(),
+    }

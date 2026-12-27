@@ -32,6 +32,13 @@ class KehamilanCreate(BaseModel):
         return self
 
 
+class VillageRingkas(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
 class UserRingkas(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -39,7 +46,7 @@ class UserRingkas(BaseModel):
     nama: str
     nik: str
     nomor_telepon: str
-    village: str
+    village: VillageRingkas
 
 
 class KehamilanOut(BaseModel):
@@ -52,3 +59,12 @@ class KehamilanOut(BaseModel):
     bb_awal: Decimal
     hpht: date
     user: UserRingkas
+
+
+class KehamilanPage(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    page: int
+    size: int
+    total: int
+    total_pages: int
+    data: list[KehamilanOut]
